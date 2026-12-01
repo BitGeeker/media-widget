@@ -54,7 +54,7 @@ object MediaMemory {
     private const val PREFS_SEEN = "media_seen"
     private const val KEY_SEEN = "packages"
     private const val KEY_NEEDS_OPEN = "needs_open"
-    private const val MAX_ENTRIES = 6
+    private const val MAX_ENTRIES = 8
     private const val COVER_PX = 512
     private val io = Executors.newSingleThreadExecutor()
 

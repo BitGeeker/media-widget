@@ -249,7 +249,7 @@ open class MediaWidgetProvider : AppWidgetProvider() {
         bindContent(ctx, rv, bucket, config, shown, art)
         config.theme.applyTo(ctx, rv, art)
         bindAppActions(ctx, rv, bucket, config, shown.controller, widgetId, widthDp)
-        bindAppSwitchers(ctx, rv, bucket, shown, widgetId)
+        bindAppSwitchers(ctx, rv, bucket, shown, widgetId, widthDp)
         bindClicks(ctx, rv, config, shown, widgetId)
         return rv
     }
@@ -392,9 +392,14 @@ open class MediaWidgetProvider : AppWidgetProvider() {
      * Tipp wählt die App für dieses Widget.
      */
     private fun bindAppSwitchers(
-        ctx: Context, rv: RemoteViews, bucket: Bucket, shown: Shown, widgetId: Int
+        ctx: Context, rv: RemoteViews, bucket: Bucket, shown: Shown, widgetId: Int, widthDp: Float
     ) {
-        val slotIds = listOf(R.id.app_switcher_1, R.id.app_switcher_2, R.id.app_switcher_3)
+        val slotIds = listOf(
+            R.id.app_switcher_1, R.id.app_switcher_2, R.id.app_switcher_3, R.id.app_switcher_4,
+            R.id.app_switcher_5, R.id.app_switcher_6, R.id.app_switcher_7, R.id.app_switcher_8
+        )
+        // 22dp icon + 4dp gap; at least 3 as before, at most 8
+        val maxIcons = ((widthDp - 24f) / 26f).toInt().coerceIn(3, slotIds.size)
         val pkgs = (shown.sessions.map { it.packageName } + shown.memory.map { it.pkg }).distinct()
         // Die kleinste Stufe hat keinen Platz dafür
         if (bucket == Bucket.MICRO_BAR || pkgs.isEmpty()) {
@@ -403,7 +408,7 @@ open class MediaWidgetProvider : AppWidgetProvider() {
             return
         }
 
-        val visible = pkgs.take(slotIds.size)
+        val visible = pkgs.take(maxIcons)
         visible.forEachIndexed { idx, pkg ->
             val slotId = slotIds[idx]
             val icon = loadAppIcon(ctx, pkg)

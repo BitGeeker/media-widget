@@ -1,0 +1,38 @@
+name: Build APK (8 icons)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/build-apk.yml'
+      - 'tools/apply_8_icons.py'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply 8-icon patch
+        run: python3 tools/apply_8_icons.py
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Compute SHA-256
+        run: sha256sum app/build/outputs/apk/debug/*.apk | tee apk-sha256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: media-widget-debug-apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            apk-sha256.txt

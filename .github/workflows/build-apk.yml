@@ -1,11 +1,7 @@
-name: Build APK (8 icons)
+name: Build APK
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/build-apk.yml'
-      - 'tools/apply_8_icons.py'
 
 permissions:
   contents: read
@@ -15,9 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - name: Apply 8-icon patch
-        run: python3 tools/apply_8_icons.py
 
       - uses: actions/setup-java@v4
         with:
